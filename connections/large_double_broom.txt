@@ -1,0 +1,506 @@
+# Bi-unitary connection on the large double broom.
+#
+#   D. Bisch, J. Caceres, "New hyperfinite subfactors with infinite depth",
+#   arXiv:2509.00227, Section 4.4 and Appendix A.
+#
+#        a4 o                                              o b4
+#   G =  a3 o---A2---a1---A1---a0---A0---b0---B1---b1---B2---o b3
+#        a2 o                                              o b2
+#
+# index ||G||^2 = (5 + sqrt(17))/2.
+#
+# Source: Section 4.4 and Appendix A of the paper, with the corrections
+# below.  The explicit blocks u^(A2,a4), u^(A2,a1) and v^(a1,A2) printed in
+# Section 4.4 agree with this file entry by entry.
+#
+# Corrections to arXiv:2509.00227v1 (the values here pass every check;
+# the printed values do not):
+#  * Section 4.4, matrix H:  H(A1,B2) = 1 (printed 2), H(B2,A0) = 1 (printed 0).
+#  * Section 4.4, displayed row A0 of v^(a0,A2):  the a3 and a2 entries are
+#    -sqrt((5-d)/2) and +sqrt((5-d)/2) (printed with the signs swapped).
+#  * Appendix A.1-A.2 (u):  u^(A0,a3)_(a0,A2) = -1,  u^(A0,a2)_(a0,A2) = 1,
+#    u^(A0,b2)_(b0,B2) = 1,  u^(A0,b3)_(b0,B2) = -1 (printed with the opposite
+#    signs), as already assumed in the text of Section 4.4.  In A.2 the
+#    column header B0 (under s = b0) should be A0.
+#  * Appendix A.3 (v):  in rows a3 and a1 the entries in the B2 columns are
+#    printed one column too far right: v^(a3,B2) has columns b1, b3 and
+#    v^(a1,B2) has columns b1, b2, b3.
+
+# File format: see FORMAT.md.  Everything after '#' is a comment.
+
+format 1
+name large_double_broom
+meta paper Bisch-Caceres, arXiv:2509.00227
+meta section 4.4, Appendix A
+meta index (5+sqrt(17))/2
+
+even A2 A1 A0 B1 B2
+odd  a4 a3 a2 a1 a0 b0 b1 b2 b3 b4
+
+# --- constant
+const d = sqrt(17)
+
+# --- inclusion graphs (H corrected, see header)
+G A2 a4 1
+G A2 a3 1
+G A2 a2 1
+G A2 a1 1
+G A1 a1 1
+G A1 a0 1
+G A0 a0 1
+G A0 b0 1
+G B1 b0 1
+G B1 b1 1
+G B2 b1 1
+G B2 b2 1
+G B2 b3 1
+G B2 b4 1
+
+H A2 A2 3
+H A2 A1 2
+H A2 A0 1
+H A2 B1 1
+H A2 B2 2
+H A1 A2 2
+H A1 A0 1
+H A1 B1 1
+H A1 B2 1
+H A0 A2 1
+H A0 A1 1
+H A0 B1 1
+H A0 B2 1
+H B1 A2 1
+H B1 A1 1
+H B1 A0 1
+H B1 B2 2
+H B2 A2 2
+H B2 A1 1
+H B2 A0 1
+H B2 B1 2
+H B2 B2 3
+
+K a4 a2 1
+K a4 a1 2
+K a4 b0 1
+K a4 b4 2
+K a3 a3 1
+K a3 a2 1
+K a3 a1 1
+K a3 a0 1
+K a3 b1 1
+K a3 b3 1
+K a2 a4 1
+K a2 a3 1
+K a2 a1 1
+K a2 a0 1
+K a2 b1 1
+K a2 b2 1
+K a1 a4 2
+K a1 a3 1
+K a1 a2 1
+K a1 a1 1
+K a1 a0 1
+K a1 b0 1
+K a1 b1 1
+K a1 b2 1
+K a1 b3 1
+K a0 a3 1
+K a0 a2 1
+K a0 a1 1
+K a0 b0 1
+K a0 b1 1
+K a0 b4 1
+K b0 a4 1
+K b0 a1 1
+K b0 a0 1
+K b0 b1 1
+K b0 b2 1
+K b0 b3 1
+K b1 a3 1
+K b1 a2 1
+K b1 a1 1
+K b1 a0 1
+K b1 b0 1
+K b1 b1 1
+K b1 b2 1
+K b1 b3 1
+K b1 b4 2
+K b2 a2 1
+K b2 a1 1
+K b2 b0 1
+K b2 b1 1
+K b2 b3 1
+K b2 b4 1
+K b3 a3 1
+K b3 a1 1
+K b3 b0 1
+K b3 b1 1
+K b3 b2 1
+K b3 b3 1
+K b4 a4 2
+K b4 a0 1
+K b4 b1 2
+K b4 b2 1
+
+# --- Perron-Frobenius vector
+lambda A2 (5+d)/2
+lambda A1 (1+d)/2
+lambda A0 2
+lambda B1 (1+d)/2
+lambda B2 (5+d)/2
+lambda a4 1
+lambda a3 1
+lambda a2 1
+lambda a1 (d-1)/2
+lambda a0 1
+lambda b0 1
+lambda b1 (d-1)/2
+lambda b2 1
+lambda b3 1
+lambda b4 1
+
+# --- entries of u:  u <p> <s> <q> <r> <i> <j> <value>
+
+# u^(A2,a4)  (3x3)
+u A2 a4 a2 A2 1 1 sqrt((19*d-75)/32)
+u A2 a4 a2 A2 1 2 sqrt((d+23)/32)
+u A2 a4 a2 A2 1 3 5/4-d/4
+u A2 a4 a1 A2 1 1 3/2-d/2
+u A2 a4 a1 A2 1 2 0
+u A2 a4 a1 A2 1 3 sqrt((3*d-11)/2)
+u A2 a4 a1 A2 2 1 -sqrt((29*d-101)/32)
+u A2 a4 a1 A2 2 2 d/8-1/8
+u A2 a4 a1 A2 2 3 -sqrt((31-7*d)/8)
+
+# u^(A2,a3)  (3x3)
+u A2 a3 a3 A2 1 1 -sqrt((19*d-75)/8)
+u A2 a3 a3 A2 1 2 -sqrt((31-7*d)/8)
+u A2 a3 a3 A2 1 3 d/2-3/2
+u A2 a3 a2 A2 1 1 -sqrt((29*d-101)/32)
+u A2 a3 a2 A2 1 2 d/8-1/8
+u A2 a3 a2 A2 1 3 -sqrt((31-7*d)/8)
+u A2 a3 a1 A2 1 1 21/8-5*d/8
+u A2 a3 a1 A2 1 2 -sqrt((29*d-101)/32)
+u A2 a3 a1 A2 1 3 -sqrt((19*d-75)/8)
+
+# u^(A2,a2)  (3x3)
+u A2 a2 a4 A2 1 1 0
+u A2 a2 a4 A2 1 2 0
+u A2 a2 a4 A2 1 3 1
+u A2 a2 a3 A2 1 1 sqrt((d-1)/8)
+u A2 a2 a3 A2 1 2 1/4-d/4
+u A2 a2 a3 A2 1 3 0
+u A2 a2 a1 A2 1 1 d/4-1/4
+u A2 a2 a1 A2 1 2 sqrt((d-1)/8)
+u A2 a2 a1 A2 1 3 0
+
+# u^(A2,a1)  (5x5)
+u A2 a1 a4 A2 1 1 sqrt((d+1)/8)
+u A2 a1 a4 A2 1 2 0
+u A2 a1 a4 A2 1 3 0
+u A2 a1 a4 A2 2 1 0
+u A2 a1 a4 A2 2 2 sqrt((d+1)/8)
+u A2 a1 a4 A2 2 3 0
+u A2 a1 a4 A1 1 1 sqrt((7-d)/8)
+u A2 a1 a4 A1 1 2 0
+u A2 a1 a4 A1 2 1 0
+u A2 a1 a4 A1 2 2 sqrt((7-d)/8)
+u A2 a1 a3 A2 1 1 sqrt(d-4)
+u A2 a1 a3 A2 1 2 d/4-3/4
+u A2 a1 a3 A2 1 3 sqrt((5-d)/2)
+u A2 a1 a3 A1 1 1 -sqrt(5-d)/2
+u A2 a1 a3 A1 1 2 -sqrt((d-3)/8)
+u A2 a1 a2 A2 1 1 -sqrt((5*d-19)/8)
+u A2 a1 a2 A2 1 2 0
+u A2 a1 a2 A2 1 3 sqrt((5-d)/2)
+u A2 a1 a2 A1 1 1 sqrt((7-d)/8)
+u A2 a1 a2 A1 1 2 0
+u A2 a1 a1 A2 1 1 -sqrt(29-7*d)/2
+u A2 a1 a1 A2 1 2 sqrt(d-3)/2
+u A2 a1 a1 A2 1 3 -sqrt(d-4)
+u A2 a1 a1 A1 1 1 sqrt((d-4)/2)
+u A2 a1 a1 A1 1 2 -sqrt(2)/2
+
+# u^(A2,a0)  (3x3)
+u A2 a0 a3 A1 1 1 sqrt(5-d)/2
+u A2 a0 a3 A1 1 2 -sqrt((3*d-11)/4)
+u A2 a0 a3 A0 1 1 sqrt((5-d)/2)
+u A2 a0 a2 A1 1 1 0
+u A2 a0 a2 A1 1 2 sqrt((d-3)/2)
+u A2 a0 a2 A0 1 1 sqrt((5-d)/2)
+u A2 a0 a1 A1 1 1 sqrt(d-1)/2
+u A2 a0 a1 A1 1 2 sqrt(21-5*d)/2
+u A2 a0 a1 A0 1 1 -sqrt(d-4)
+
+# u^(A2,b0)  (2x2)
+u A2 b0 a4 A0 1 1 sqrt((5-d)/2)
+u A2 b0 a4 B1 1 1 sqrt((d-3)/2)
+u A2 b0 a1 A0 1 1 sqrt((d-3)/2)
+u A2 b0 a1 B1 1 1 -sqrt((5-d)/2)
+
+# u^(A2,b1)  (3x3)
+u A2 b1 a3 B1 1 1 sqrt((7-d)/8)
+u A2 b1 a3 B2 1 1 -sqrt((5*d-19)/8)
+u A2 b1 a3 B2 1 2 -sqrt((5-d)/2)
+u A2 b1 a2 B1 1 1 sqrt((7-d)/8)
+u A2 b1 a2 B2 1 1 sqrt((d+1)/8)
+u A2 b1 a2 B2 1 2 0
+u A2 b1 a1 B1 1 1 sqrt(d-3)/2
+u A2 b1 a1 B2 1 1 -sqrt(13-3*d)/2
+u A2 b1 a1 B2 1 2 sqrt((d-3)/2)
+
+# u^(A2,b2)  (2x2)
+u A2 b2 a2 B2 1 1 0
+u A2 b2 a2 B2 1 2 -1
+u A2 b2 a1 B2 1 1 1
+u A2 b2 a1 B2 1 2 0
+
+# u^(A2,b3)  (2x2)
+u A2 b3 a3 B2 1 1 -sqrt((3*d-11)/2)
+u A2 b3 a3 B2 1 2 d/2-3/2
+u A2 b3 a1 B2 1 1 3/2-d/2
+u A2 b3 a1 B2 1 2 -sqrt((3*d-11)/2)
+
+# u^(A2,b4)  (2x2)
+u A2 b4 a4 B2 1 1 1
+u A2 b4 a4 B2 1 2 0
+u A2 b4 a4 B2 2 1 0
+u A2 b4 a4 B2 2 2 1
+
+# u^(A1,a4)  (2x2)
+u A1 a4 a1 A2 1 1 sqrt((d-1)/8)
+u A1 a4 a1 A2 1 2 d/4-1/4
+u A1 a4 a1 A2 2 1 1/4-d/4
+u A1 a4 a1 A2 2 2 sqrt((d-1)/8)
+
+# u^(A1,a3)  (2x2)
+u A1 a3 a1 A2 1 1 sqrt((d-1)/8)
+u A1 a3 a1 A2 1 2 d/4-1/4
+u A1 a3 a0 A2 1 1 1/4-d/4
+u A1 a3 a0 A2 1 2 sqrt((d-1)/8)
+
+# u^(A1,a2)  (2x2)
+u A1 a2 a1 A2 1 1 0
+u A1 a2 a1 A2 1 2 1
+u A1 a2 a0 A2 1 1 -1
+u A1 a2 a0 A2 1 2 0
+
+# u^(A1,a1)  (2x2)
+u A1 a1 a1 A2 1 1 sqrt((d+3)/8)
+u A1 a1 a1 A2 1 2 -sqrt((5-d)/8)
+u A1 a1 a0 A2 1 1 sqrt((5-d)/8)
+u A1 a1 a0 A2 1 2 sqrt((d+3)/8)
+
+# u^(A1,a0)  (1x1)
+u A1 a0 a1 A0 1 1 1
+
+# u^(A1,b0)  (2x2)
+u A1 b0 a1 A0 1 1 sqrt(5-d)/2
+u A1 b0 a1 B1 1 1 sqrt(d-1)/2
+u A1 b0 a0 A0 1 1 -sqrt(d-1)/2
+u A1 b0 a0 B1 1 1 sqrt(5-d)/2
+
+# u^(A1,b1)  (2x2)
+u A1 b1 a1 B1 1 1 sqrt(2)/2
+u A1 b1 a1 B2 1 1 sqrt(2)/2
+u A1 b1 a0 B1 1 1 sqrt(2)/2
+u A1 b1 a0 B2 1 1 -sqrt(2)/2
+
+# u^(A1,b2)  (1x1)
+u A1 b2 a1 B2 1 1 1
+
+# u^(A1,b3)  (1x1)
+u A1 b3 a1 B2 1 1 1
+
+# u^(A1,b4)  (1x1)
+u A1 b4 a0 B2 1 1 1
+
+# u^(A0,a4)  (1x1)
+u A0 a4 b0 A2 1 1 1
+
+# u^(A0,a3)  (1x1)
+u A0 a3 a0 A2 1 1 -1
+
+# u^(A0,a2)  (1x1)
+u A0 a2 a0 A2 1 1 1
+
+# u^(A0,a1)  (2x2)
+u A0 a1 a0 A2 1 1 sqrt(7-d)/4
+u A0 a1 a0 A1 1 1 -sqrt(d+9)/4
+u A0 a1 b0 A2 1 1 sqrt(d+9)/4
+u A0 a1 b0 A1 1 1 sqrt(7-d)/4
+
+# u^(A0,a0)  (1x1)
+u A0 a0 b0 A1 1 1 -1
+
+# u^(A0,b0)  (1x1)
+u A0 b0 a0 B1 1 1 -1
+
+# u^(A0,b1)  (2x2)
+u A0 b1 a0 B1 1 1 sqrt(7-d)/4
+u A0 b1 a0 B2 1 1 sqrt(d+9)/4
+u A0 b1 b0 B1 1 1 -sqrt(d+9)/4
+u A0 b1 b0 B2 1 1 sqrt(7-d)/4
+
+# u^(A0,b2)  (1x1)
+u A0 b2 b0 B2 1 1 1
+
+# u^(A0,b3)  (1x1)
+u A0 b3 b0 B2 1 1 -1
+
+# u^(A0,b4)  (1x1)
+u A0 b4 a0 B2 1 1 1
+
+# u^(B1,a4)  (1x1)
+u B1 a4 b0 A2 1 1 1
+
+# u^(B1,a3)  (1x1)
+u B1 a3 b1 A2 1 1 1
+
+# u^(B1,a2)  (1x1)
+u B1 a2 b1 A2 1 1 1
+
+# u^(B1,a1)  (2x2)
+u B1 a1 b0 A2 1 1 -sqrt(2)/2
+u B1 a1 b0 A1 1 1 sqrt(2)/2
+u B1 a1 b1 A2 1 1 sqrt(2)/2
+u B1 a1 b1 A1 1 1 sqrt(2)/2
+
+# u^(B1,a0)  (2x2)
+u B1 a0 b0 A1 1 1 sqrt(5-d)/2
+u B1 a0 b0 A0 1 1 -sqrt(d-1)/2
+u B1 a0 b1 A1 1 1 sqrt(d-1)/2
+u B1 a0 b1 A0 1 1 sqrt(5-d)/2
+
+# u^(B1,b0)  (1x1)
+u B1 b0 b1 A0 1 1 1
+
+# u^(B1,b1)  (2x2)
+u B1 b1 b0 B2 1 1 sqrt((d+3)/8)
+u B1 b1 b0 B2 1 2 sqrt((5-d)/8)
+u B1 b1 b1 B2 1 1 -sqrt((5-d)/8)
+u B1 b1 b1 B2 1 2 sqrt((d+3)/8)
+
+# u^(B1,b2)  (2x2)
+u B1 b2 b0 B2 1 1 0
+u B1 b2 b0 B2 1 2 -1
+u B1 b2 b1 B2 1 1 1
+u B1 b2 b1 B2 1 2 0
+
+# u^(B1,b3)  (2x2)
+u B1 b3 b0 B2 1 1 sqrt((d-1)/8)
+u B1 b3 b0 B2 1 2 1/4-d/4
+u B1 b3 b1 B2 1 1 d/4-1/4
+u B1 b3 b1 B2 1 2 sqrt((d-1)/8)
+
+# u^(B1,b4)  (2x2)
+u B1 b4 b1 B2 1 1 sqrt((d-1)/8)
+u B1 b4 b1 B2 1 2 1/4-d/4
+u B1 b4 b1 B2 2 1 d/4-1/4
+u B1 b4 b1 B2 2 2 sqrt((d-1)/8)
+
+# u^(B2,a4)  (2x2)
+u B2 a4 b4 A2 1 1 1
+u B2 a4 b4 A2 1 2 0
+u B2 a4 b4 A2 2 1 0
+u B2 a4 b4 A2 2 2 1
+
+# u^(B2,a3)  (2x2)
+u B2 a3 b1 A2 1 1 -sqrt((3*d-11)/2)
+u B2 a3 b1 A2 1 2 3/2-d/2
+u B2 a3 b3 A2 1 1 d/2-3/2
+u B2 a3 b3 A2 1 2 -sqrt((3*d-11)/2)
+
+# u^(B2,a2)  (2x2)
+u B2 a2 b1 A2 1 1 0
+u B2 a2 b1 A2 1 2 1
+u B2 a2 b2 A2 1 1 -1
+u B2 a2 b2 A2 1 2 0
+
+# u^(B2,a1)  (3x3)
+u B2 a1 b1 A2 1 1 sqrt((d-3)/2)
+u B2 a1 b1 A2 1 2 -sqrt(13-3*d)/2
+u B2 a1 b1 A1 1 1 sqrt(d-3)/2
+u B2 a1 b2 A2 1 1 0
+u B2 a1 b2 A2 1 2 sqrt((d+1)/8)
+u B2 a1 b2 A1 1 1 sqrt((7-d)/8)
+u B2 a1 b3 A2 1 1 -sqrt((5-d)/2)
+u B2 a1 b3 A2 1 2 -sqrt((5*d-19)/8)
+u B2 a1 b3 A1 1 1 sqrt((7-d)/8)
+
+# u^(B2,a0)  (2x2)
+u B2 a0 b1 A1 1 1 -sqrt((5-d)/2)
+u B2 a0 b1 A0 1 1 sqrt((d-3)/2)
+u B2 a0 b4 A1 1 1 sqrt((d-3)/2)
+u B2 a0 b4 A0 1 1 sqrt((5-d)/2)
+
+# u^(B2,b0)  (3x3)
+u B2 b0 b1 A0 1 1 -sqrt(d-4)
+u B2 b0 b1 B1 1 1 sqrt(21-5*d)/2
+u B2 b0 b1 B1 1 2 sqrt(d-1)/2
+u B2 b0 b2 A0 1 1 sqrt((5-d)/2)
+u B2 b0 b2 B1 1 1 sqrt((d-3)/2)
+u B2 b0 b2 B1 1 2 0
+u B2 b0 b3 A0 1 1 sqrt((5-d)/2)
+u B2 b0 b3 B1 1 1 -sqrt((3*d-11)/4)
+u B2 b0 b3 B1 1 2 sqrt(5-d)/2
+
+# u^(B2,b1)  (5x5)
+u B2 b1 b1 B1 1 1 -sqrt(2)/2
+u B2 b1 b1 B1 1 2 sqrt((d-4)/2)
+u B2 b1 b1 B2 1 1 -sqrt(d-4)
+u B2 b1 b1 B2 1 2 sqrt(d-3)/2
+u B2 b1 b1 B2 1 3 -sqrt(29-7*d)/2
+u B2 b1 b2 B1 1 1 0
+u B2 b1 b2 B1 1 2 sqrt((7-d)/8)
+u B2 b1 b2 B2 1 1 sqrt((5-d)/2)
+u B2 b1 b2 B2 1 2 0
+u B2 b1 b2 B2 1 3 -sqrt((5*d-19)/8)
+u B2 b1 b3 B1 1 1 -sqrt((d-3)/8)
+u B2 b1 b3 B1 1 2 -sqrt(5-d)/2
+u B2 b1 b3 B2 1 1 sqrt((5-d)/2)
+u B2 b1 b3 B2 1 2 d/4-3/4
+u B2 b1 b3 B2 1 3 sqrt(d-4)
+u B2 b1 b4 B1 1 1 sqrt((7-d)/8)
+u B2 b1 b4 B1 1 2 0
+u B2 b1 b4 B1 2 1 0
+u B2 b1 b4 B1 2 2 sqrt((7-d)/8)
+u B2 b1 b4 B2 1 1 0
+u B2 b1 b4 B2 1 2 sqrt((d+1)/8)
+u B2 b1 b4 B2 1 3 0
+u B2 b1 b4 B2 2 1 0
+u B2 b1 b4 B2 2 2 0
+u B2 b1 b4 B2 2 3 sqrt((d+1)/8)
+
+# u^(B2,b2)  (3x3)
+u B2 b2 b1 B2 1 1 0
+u B2 b2 b1 B2 1 2 sqrt((d-1)/8)
+u B2 b2 b1 B2 1 3 d/4-1/4
+u B2 b2 b3 B2 1 1 0
+u B2 b2 b3 B2 1 2 1/4-d/4
+u B2 b2 b3 B2 1 3 sqrt((d-1)/8)
+u B2 b2 b4 B2 1 1 1
+u B2 b2 b4 B2 1 2 0
+u B2 b2 b4 B2 1 3 0
+
+# u^(B2,b3)  (3x3)
+u B2 b3 b1 B2 1 1 -sqrt((19*d-75)/8)
+u B2 b3 b1 B2 1 2 -sqrt((29*d-101)/32)
+u B2 b3 b1 B2 1 3 21/8-5*d/8
+u B2 b3 b2 B2 1 1 -sqrt((31-7*d)/8)
+u B2 b3 b2 B2 1 2 d/8-1/8
+u B2 b3 b2 B2 1 3 -sqrt((29*d-101)/32)
+u B2 b3 b3 B2 1 1 d/2-3/2
+u B2 b3 b3 B2 1 2 -sqrt((31-7*d)/8)
+u B2 b3 b3 B2 1 3 -sqrt((19*d-75)/8)
+
+# u^(B2,b4)  (3x3)
+u B2 b4 b1 B2 1 1 -sqrt((31-7*d)/8)
+u B2 b4 b1 B2 1 2 d/8-1/8
+u B2 b4 b1 B2 1 3 -sqrt((29*d-101)/32)
+u B2 b4 b1 B2 2 1 sqrt((3*d-11)/2)
+u B2 b4 b1 B2 2 2 0
+u B2 b4 b1 B2 2 3 3/2-d/2
+u B2 b4 b2 B2 1 1 5/4-d/4
+u B2 b4 b2 B2 1 2 sqrt((d+23)/32)
+u B2 b4 b2 B2 1 3 sqrt((19*d-75)/32)
