@@ -1,0 +1,36 @@
+cff-version: 1.2.0
+title: "Bi-unitary connections for New hyperfinite subfactors with infinite depth"
+message: >-
+  If you use these files, please cite the paper listed under
+  preferred-citation.
+type: dataset
+authors:
+  - given-names: Julio
+    family-names: Cáceres
+    email: julio.e.caceres.gonzales@vanderbilt.edu
+    affiliation: Vanderbilt University
+    orcid: 'https://orcid.org/0000-0001-5693-1187'
+repository-code: 'https://github.com/wikiwa1/InfDepth_Biunitary'
+abstract: >-
+  Machine-readable bi-unitary connections for the nondegenerate commuting
+  squares constructed in "New hyperfinite subfactors with infinite depth"
+  (Bisch and Cáceres), together with a script that verifies the
+  bi-unitary condition with exact arithmetic.
+keywords:
+  - subfactors
+  - commuting squares
+  - bi-unitary connections
+preferred-citation:
+  type: article
+  title: "New hyperfinite subfactors with infinite depth"
+  authors:
+    - given-names: Dietmar
+      family-names: Bisch
+    - given-names: Julio
+      family-names: Cáceres
+      orcid: 'https://orcid.org/0000-0001-5693-1187'
+  identifiers:
+    - type: other
+      value: 'arXiv:2509.00227'
+  url: 'https://arxiv.org/abs/2509.00227'
+  year: 2025
