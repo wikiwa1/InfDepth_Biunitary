@@ -1,0 +1,230 @@
+# Bi-unitary connection on the medium double broom.
+#
+#   D. Bisch, J. Caceres, "New hyperfinite subfactors with infinite depth",
+#   arXiv:2509.00227, Section 4.3.
+#
+#         a1 o                                o b1
+#   G  =  a2 o----A1----a0----A0----b0----B1----o b2      index ||G||^2 = 3 + sqrt(3)
+#         a3 o                                o b3
+#
+# The paper determines the 3x3 blocks u^(A1,a0), u^(B1,b0) and states that the
+# remaining entries follow from the bi-unitary condition.  This file records
+# one explicit solution; any other is gauge equivalent (Remark 4.2).
+#
+# File format: see FORMAT.md.  Everything after '#' is a comment.
+
+format 1
+name medium_double_broom
+meta paper Bisch-Caceres, arXiv:2509.00227
+meta section 4.3
+meta index 3+sqrt(3)
+
+even A1 A0 B1
+odd  a3 a2 a1 a0 b0 b1 b2 b3
+
+# ---------------------------------------------------------------------------
+# Constants used in the entries of u
+#   x, x0 : the numbers x_2 = x_3 and x_0 of Section 4.3
+#   y     : 3^(-1/4), so that x^2 + y^2 = 1
+#   q     : 3^(1/4)
+#   cm, cp: sqrt((3 -+ sqrt(3))/6), so that cm^2 + cp^2 = 1
+# ---------------------------------------------------------------------------
+const x  = sqrt((3-sqrt(3))/3)
+const x0 = sqrt((2*sqrt(3)-3)/3)
+const y  = 3^(-1/4)
+const q  = 3^(1/4)
+const cm = sqrt((3-sqrt(3))/6)
+const cp = sqrt((3+sqrt(3))/6)
+
+# ---------------------------------------------------------------------------
+# Inclusion graphs, one edge per line:  <graph> <from> <to> <multiplicity>
+#   G : A00 c A10  and  A01 c A11   (even -> odd)
+#   H : A00 c A01                   (even -> even)
+#   K : A10 c A11                   (odd  -> odd)
+# ---------------------------------------------------------------------------
+G A1 a3 1
+G A1 a2 1
+G A1 a1 1
+G A1 a0 1
+G A0 a0 1
+G A0 b0 1
+G B1 b0 1
+G B1 b1 1
+G B1 b2 1
+G B1 b3 1
+
+H A1 A1 2
+H A1 A0 1
+H A1 B1 1
+H A0 A1 1
+H A0 A0 1
+H A0 B1 1
+H B1 A1 1
+H B1 A0 1
+H B1 B1 2
+
+K a3 a3 1
+K a3 a0 1
+K a3 b3 1
+K a2 a2 1
+K a2 a0 1
+K a2 b2 1
+K a1 a1 2
+K a1 b0 1
+K a0 a3 1
+K a0 a2 1
+K a0 a0 1
+K a0 b0 1
+K a0 b1 1
+K b0 a1 1
+K b0 a0 1
+K b0 b0 1
+K b0 b2 1
+K b0 b3 1
+K b1 a0 1
+K b1 b1 2
+K b2 a2 1
+K b2 b0 1
+K b2 b2 1
+K b3 a3 1
+K b3 b0 1
+K b3 b3 1
+
+# ---------------------------------------------------------------------------
+# Perron-Frobenius vector (as in the paper): lambda(odd) is an eigenvector of
+# G^t G and lambda(even) = G lambda(odd).
+# ---------------------------------------------------------------------------
+lambda A1 3+sqrt(3)
+lambda A0 2*sqrt(3)
+lambda B1 3+sqrt(3)
+lambda a3 1
+lambda a2 1
+lambda a1 1
+lambda a0 sqrt(3)
+lambda b0 sqrt(3)
+lambda b1 1
+lambda b2 1
+lambda b3 1
+
+# ---------------------------------------------------------------------------
+# Entries of u:   u <p> <s> <q> <r> <i> <j> <value>
+# (entry (i,j) of the sub-block u^(p,s)_(q,r); v is determined by u)
+# ---------------------------------------------------------------------------
+
+# u^(A1,a3)  (2x2)  -- row a0 = 3^(1/4) alpha_3, row a3 = 3^(1/4) alpha_3 rotated by 90 degrees
+u A1 a3 a3 A1 1 1 -q*x0/sqrt(2)
+u A1 a3 a3 A1 1 2 q/sqrt(2)
+u A1 a3 a0 A1 1 1 q/sqrt(2)
+u A1 a3 a0 A1 1 2 q*x0/sqrt(2)
+
+# u^(A1,a2)  (2x2)  -- row a0 = 3^(1/4) alpha_2, row a2 = 3^(1/4) alpha_2 rotated by 90 degrees
+u A1 a2 a2 A1 1 1 -q*x0/sqrt(2)
+u A1 a2 a2 A1 1 2 -q/sqrt(2)
+u A1 a2 a0 A1 1 1 -q/sqrt(2)
+u A1 a2 a0 A1 1 2 q*x0/sqrt(2)
+
+# u^(A1,a1)  (2x2)  -- free choice
+u A1 a1 a1 A1 1 1 1
+u A1 a1 a1 A1 1 2 0
+u A1 a1 a1 A1 2 1 0
+u A1 a1 a1 A1 2 2 1
+
+# u^(A1,a0)  (3x3)  -- last column (x, x, x0) as in Section 4.3; alpha_i = first two columns
+u A1 a0 a3 A1 1 1 1/sqrt(2)
+u A1 a0 a3 A1 1 2 x0/sqrt(2)
+u A1 a0 a3 A0 1 1 x
+u A1 a0 a2 A1 1 1 -1/sqrt(2)
+u A1 a0 a2 A1 1 2 x0/sqrt(2)
+u A1 a0 a2 A0 1 1 x
+u A1 a0 a0 A1 1 1 0
+u A1 a0 a0 A1 1 2 -sqrt(2)*x
+u A1 a0 a0 A0 1 1 x0
+
+# u^(A1,b0)  (2x2)
+u A1 b0 a1 A0 1 1 x
+u A1 b0 a1 B1 1 1 y
+u A1 b0 a0 A0 1 1 -y
+u A1 b0 a0 B1 1 1 x
+
+# u^(A1,b1)  (1x1)
+u A1 b1 a0 B1 1 1 1
+
+# u^(A1,b2)  (1x1)
+u A1 b2 a2 B1 1 1 1
+
+# u^(A1,b3)  (1x1)
+u A1 b3 a3 B1 1 1 1
+
+# u^(A0,a3)  (1x1)
+u A0 a3 a0 A1 1 1 1
+
+# u^(A0,a2)  (1x1)
+u A0 a2 a0 A1 1 1 1
+
+# u^(A0,a1)  (1x1)
+u A0 a1 b0 A1 1 1 1
+
+# u^(A0,a0)  (2x2)
+u A0 a0 a0 A1 1 1 cm
+u A0 a0 a0 A0 1 1 cp
+u A0 a0 b0 A1 1 1 -cp
+u A0 a0 b0 A0 1 1 cm
+
+# u^(A0,b0)  (2x2)
+u A0 b0 a0 A0 1 1 cm
+u A0 b0 a0 B1 1 1 cp
+u A0 b0 b0 A0 1 1 cp
+u A0 b0 b0 B1 1 1 -cm
+
+# u^(A0,b1)  (1x1)
+u A0 b1 a0 B1 1 1 -1
+
+# u^(A0,b2)  (1x1)
+u A0 b2 b0 B1 1 1 -1
+
+# u^(A0,b3)  (1x1)
+u A0 b3 b0 B1 1 1 -1
+
+# u^(B1,a3)  (1x1)
+u B1 a3 b3 A1 1 1 1
+
+# u^(B1,a2)  (1x1)
+u B1 a2 b2 A1 1 1 1
+
+# u^(B1,a1)  (1x1)
+u B1 a1 b0 A1 1 1 1
+
+# u^(B1,a0)  (2x2)
+u B1 a0 b0 A1 1 1 x
+u B1 a0 b0 A0 1 1 -y
+u B1 a0 b1 A1 1 1 y
+u B1 a0 b1 A0 1 1 x
+
+# u^(B1,b0)  (3x3)  -- mirror image of u^(A1,a0); beta_i = last two columns
+u B1 b0 b0 A0 1 1 x0
+u B1 b0 b0 B1 1 1 0
+u B1 b0 b0 B1 1 2 -sqrt(2)*x
+u B1 b0 b2 A0 1 1 x
+u B1 b0 b2 B1 1 1 -1/sqrt(2)
+u B1 b0 b2 B1 1 2 x0/sqrt(2)
+u B1 b0 b3 A0 1 1 x
+u B1 b0 b3 B1 1 1 1/sqrt(2)
+u B1 b0 b3 B1 1 2 x0/sqrt(2)
+
+# u^(B1,b1)  (2x2)  -- free choice
+u B1 b1 b1 B1 1 1 1
+u B1 b1 b1 B1 1 2 0
+u B1 b1 b1 B1 2 1 0
+u B1 b1 b1 B1 2 2 1
+
+# u^(B1,b2)  (2x2)  -- row b0 = 3^(1/4) beta_2, row b2 = 3^(1/4) beta_2 rotated by 90 degrees
+u B1 b2 b0 B1 1 1 -q/sqrt(2)
+u B1 b2 b0 B1 1 2 q*x0/sqrt(2)
+u B1 b2 b2 B1 1 1 -q*x0/sqrt(2)
+u B1 b2 b2 B1 1 2 -q/sqrt(2)
+
+# u^(B1,b3)  (2x2)  -- row b0 = 3^(1/4) beta_3, row b3 = 3^(1/4) beta_3 rotated by 90 degrees
+u B1 b3 b0 B1 1 1 q/sqrt(2)
+u B1 b3 b0 B1 1 2 q*x0/sqrt(2)
+u B1 b3 b3 B1 1 1 -q*x0/sqrt(2)
+u B1 b3 b3 B1 1 2 q/sqrt(2)

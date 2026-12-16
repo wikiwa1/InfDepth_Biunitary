@@ -321,7 +321,8 @@ def write_json(con: Connection, path: Path) -> None:
            ("graphs", graphs),
            ("lambda", obj([(k, j(v)) for k, v in con.lam_src.items()], 2)),
            ("u", u)]
-    path.write_text(obj(top, 0) + "\n", encoding="utf8")
+    with open(path, "w", encoding="utf8", newline="\n") as f:
+        f.write(obj(top, 0) + "\n")
 
 
 def write_txt(con: Connection, path: Path) -> None:
@@ -338,7 +339,8 @@ def write_txt(con: Connection, path: Path) -> None:
         for i, row in enumerate(rows, 1):
             for j, val in enumerate(row, 1):
                 L.append(f"u {p} {s} {q} {r} {i} {j} {val}")
-    path.write_text("\n".join(L) + "\n", encoding="utf8")
+    with open(path, "w", encoding="utf8", newline="\n") as f:
+        f.write("\n".join(L) + "\n")
 
 
 # --------------------------------------------------------------------------

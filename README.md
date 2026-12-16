@@ -15,7 +15,7 @@ exact arithmetic.
 | file | paper | index | status |
 |------|-------|-------|--------|
 | `connections/small_double_broom` | §4.2, Figures 9–10 | 5 | ✅ verified |
-| `connections/medium_double_broom` | §4.3 | 3 + √3 | planned |
+| `connections/medium_double_broom` | §4.3 | 3 + √3 | ✅ verified |
 | `connections/large_double_broom` | §4.4, Appendix A | (5 + √17)/2 | planned |
 | `connections/quipu` | §4.5 | ≈ 4.37720 | planned |
 | 4-stars `S(i,i,j,j)` (one-parameter family) | §5 | see Table 5 | planned |
