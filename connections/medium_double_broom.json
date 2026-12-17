@@ -85,9 +85,9 @@
     "b3": "1"
   },
   "u": [
-    {"p": "A1", "s": "a3", "q": "a3", "r": "A1", "entries": [["-q*x0/sqrt(2)", "q/sqrt(2)"]]},
+    {"p": "A1", "s": "a3", "q": "a3", "r": "A1", "entries": [["q*x0/sqrt(2)", "-q/sqrt(2)"]]},
     {"p": "A1", "s": "a3", "q": "a0", "r": "A1", "entries": [["q/sqrt(2)", "q*x0/sqrt(2)"]]},
-    {"p": "A1", "s": "a2", "q": "a2", "r": "A1", "entries": [["-q*x0/sqrt(2)", "-q/sqrt(2)"]]},
+    {"p": "A1", "s": "a2", "q": "a2", "r": "A1", "entries": [["q*x0/sqrt(2)", "q/sqrt(2)"]]},
     {"p": "A1", "s": "a2", "q": "a0", "r": "A1", "entries": [["-q/sqrt(2)", "q*x0/sqrt(2)"]]},
     {"p": "A1", "s": "a1", "q": "a1", "r": "A1", "entries": [["1", "0"], ["0", "1"]]},
     {"p": "A1", "s": "a0", "q": "a3", "r": "A1", "entries": [["1/sqrt(2)", "x0/sqrt(2)"]]},
@@ -132,8 +132,8 @@
     {"p": "B1", "s": "b0", "q": "b3", "r": "B1", "entries": [["1/sqrt(2)", "x0/sqrt(2)"]]},
     {"p": "B1", "s": "b1", "q": "b1", "r": "B1", "entries": [["1", "0"], ["0", "1"]]},
     {"p": "B1", "s": "b2", "q": "b0", "r": "B1", "entries": [["-q/sqrt(2)", "q*x0/sqrt(2)"]]},
-    {"p": "B1", "s": "b2", "q": "b2", "r": "B1", "entries": [["-q*x0/sqrt(2)", "-q/sqrt(2)"]]},
+    {"p": "B1", "s": "b2", "q": "b2", "r": "B1", "entries": [["q*x0/sqrt(2)", "q/sqrt(2)"]]},
     {"p": "B1", "s": "b3", "q": "b0", "r": "B1", "entries": [["q/sqrt(2)", "q*x0/sqrt(2)"]]},
-    {"p": "B1", "s": "b3", "q": "b3", "r": "B1", "entries": [["-q*x0/sqrt(2)", "q/sqrt(2)"]]}
+    {"p": "B1", "s": "b3", "q": "b3", "r": "B1", "entries": [["q*x0/sqrt(2)", "-q/sqrt(2)"]]}
   ]
 }
