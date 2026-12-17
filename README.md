@@ -12,13 +12,12 @@ exact arithmetic.
 
 ## Connections
 
-| file | paper | index | status |
-|------|-------|-------|--------|
-| `connections/small_double_broom` | §4.2, Figures 9–10 | 5 | ✅ verified |
-| `connections/medium_double_broom` | §4.3 | 3 + √3 | ✅ verified |
-| `connections/large_double_broom` | §4.4, Appendix A | (5 + √17)/2 | ✅ verified |
-| `connections/quipu` | §4.5 | ≈ 4.37720 | planned |
-| 4-stars `S(i,i,j,j)` (one-parameter family) | §5 | see Table 5 | planned |
+| file | paper | index |
+|------|-------|-------|
+| `connections/small_double_broom` | §4.2, Figures 9–10 | 5 |
+| `connections/medium_double_broom` | §4.3 | 3 + √3 |
+| `connections/large_double_broom` | §4.4, Appendix A | (5 + √17)/2 |
+| `connections/quipu` | §4.5 | ≈ 4.37720 |
 
 Each connection comes in two equivalent formats: a commented plain-text file
 (`.txt`) and a JSON file (`.json`) generated from it. See [FORMAT.md](FORMAT.md).
@@ -67,11 +66,18 @@ Perron–Frobenius vector `λ` and the entries of `u`, and verifies:
    `u` by `v^(q,r)_(p,s) = w(p,q,r,s)·(u^(p,s)_(q,r))*` with
    `w = sqrt(λ(p)λ(s)/(λ(q)λ(r)))`, and every summand `v^(q,r)` is unitary.
 
-Every identity is proved with exact arithmetic: by exact simplification, or by
-showing that the minimal polynomial of the difference is `z`. Floating point is
-used only to reject quickly a value that is visibly nonzero. It is never
-enough to pass a check, so an identity that cannot be proved exactly is a
-failure.
+Every identity is proved with exact arithmetic. When all numbers involved are
+square roots of elements of `K = Q` or of `K = Q(θ)` with θ given by
+`realroot(...)` (as for the quipu), the difference is written as `Σ c_k √r_k` with
+`c_k, r_k ∈ K`; terms whose radicands differ by a square of `K` are combined
+(the square root is verified exactly in `K`), and the identity holds when every
+group cancels in `K`, which is a computation with polynomials modulo the
+minimal polynomial of θ. Otherwise the script falls back to exact
+simplification, or to showing that the minimal polynomial of the difference
+is `z`. Floating point is used only to reject quickly a value that is
+visibly nonzero, and to guess a square root in `K` that is then verified
+exactly. It is never enough to pass a check, so an identity that cannot be
+proved exactly is a failure.
 
 The script exits with status 0 only if every check passes.
 

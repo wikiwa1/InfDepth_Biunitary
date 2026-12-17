@@ -68,10 +68,13 @@ from:
 * non-negative integers (no decimals);
 * `+  -  *  /`, powers `^` (or `**`), and parentheses;
 * `sqrt(x)`;
+* `realroot(k, c_n, ..., c_1, c_0)`: the `k`-th smallest real root of
+  `c_n x^n + ... + c_1 x + c_0` (rational coefficients), e.g.
+  `realroot(3, 1, -8, 17, -5)` is the largest root of `x^3 - 8x^2 + 17x - 5`;
 * `I` (the imaginary unit), and any constant defined with `const`.
 
 Multiplication must be written explicitly (`3*d`, not `3d`). Examples:
-`-1/sqrt(2)`, `sqrt((1+d)/8)`, `(-3+d)/2`.
+`-1/sqrt(2)`, `sqrt((1+d)/8)`, `(-3+d)/2`, `sqrt(t*(t-3)/2)`.
 
 The parser is a small grammar, not `eval`, so reading a file never runs code.
 

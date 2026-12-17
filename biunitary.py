@@ -44,8 +44,20 @@ NUMERIC_TOL = sp.Float("1e-45")
 # named constants and the functions listed in FUNCTIONS.
 # --------------------------------------------------------------------------
 
-FUNCTIONS = {
+def _realroot(k, *coeffs):
+    """realroot(k, c_n, ..., c_1, c_0): the k-th smallest real root of c_n x^n + ... + c_0."""
+    if not (k.is_Integer and k >= 1) or not all(c.is_Rational for c in coeffs):
+        raise ParseError("realroot(k, c_n, ..., c_0) needs an integer k >= 1 and rational coefficients")
+    x = sp.Symbol("x")
+    roots = sorted(set(sp.real_roots(sp.Poly(list(coeffs), x))), key=lambda r: sp.N(r, 50))
+    if k > len(roots):
+        raise ParseError(f"realroot: the polynomial has only {len(roots)} real roots")
+    return roots[int(k) - 1]
+
+
+FUNCTIONS = {                       # name: (number of arguments or None if variable, function)
     "sqrt": (1, lambda x: sp.sqrt(x)),
+    "realroot": (None, _realroot),
 }
 BUILTIN_CONSTANTS = {"I": sp.I}
 
@@ -136,7 +148,7 @@ def parse_value(text: str, constants: dict[str, sp.Expr]) -> sp.Expr:
                     take()
                     args.append(expr())
                 take("op", ")")
-                if len(args) != arity:
+                if arity is not None and len(args) != arity:
                     raise ParseError(f"{val} takes {arity} argument(s) in {text!r}")
                 return fn(*args)
             if val in constants:
@@ -410,6 +422,204 @@ class Report:
         return cond
 
 
+class _NumberField:
+    """Exact arithmetic in K = Q(theta), theta a real algebraic number (or K = Q).
+
+    Elements are polynomials in _T of degree < [K:Q] with rational coefficients,
+    reduced modulo the minimal polynomial of theta.
+    """
+
+    def __init__(self, theta):
+        self.T = sp.Symbol("_T")
+        self.theta = theta
+        if theta is None:
+            self.m = sp.Poly(self.T, self.T, domain=sp.QQ)
+            self.roots = [sp.Integer(0)]
+        else:
+            self.m = sp.Poly(sp.minimal_polynomial(theta, self.T), self.T, domain=sp.QQ).monic()
+            self.roots = None                       # complex embeddings, computed on demand
+        self.n = self.m.degree()
+        self._sqrt_cache: dict = {}
+
+    def elem(self, e: sp.Expr):
+        """e (rational in theta, no radicals) as a reduced polynomial, or None."""
+        if self.theta is not None:
+            e = e.subs(self.theta, self.T)
+        if e.has(sp.I) or any(not (a.is_Rational or a == self.T) for a in e.atoms(sp.Atom)):
+            return None
+        if any(isinstance(a, sp.Pow) and not a.exp.is_Integer for a in sp.preorder_traversal(e)):
+            return None
+        num, den = sp.fraction(sp.together(e))
+        num, den = sp.Poly(num, self.T, domain=sp.QQ), sp.Poly(den, self.T, domain=sp.QQ)
+        if den.rem(self.m).is_zero:
+            return None
+        return (num * den.invert(self.m)).rem(self.m)
+
+    def value(self, f, digits=60):
+        x = f.as_expr()
+        return sp.N(x.subs(self.T, self.theta) if self.theta is not None else x, digits)
+
+    def sqrt(self, q):
+        """The square root of q in K that is positive at theta, if q is a square in K."""
+        key = tuple(q.all_coeffs())
+        if key in self._sqrt_cache:
+            return self._sqrt_cache[key]
+        res = None
+        if self.n == 1:
+            r = sp.sqrt(q.as_expr())
+            if r.is_Rational:
+                res = sp.Poly(abs(r), self.T, domain=sp.QQ)
+        else:
+            res = self._sqrt_by_embeddings(q)
+        self._sqrt_cache[key] = res
+        return res
+
+    def _sqrt_by_embeddings(self, q):
+        # Interpolate a candidate square root from its values at all embeddings,
+        # then keep it only if s^2 = q holds exactly in K.
+        import itertools
+        import mpmath
+        from fractions import Fraction
+        mpmath.mp.dps = 80
+        if self.roots is None:
+            self.roots = self.m.nroots(n=80, maxsteps=200)
+        roots = [mpmath.mpc(sp.re(r), sp.im(r)) for r in self.roots]
+        th = mpmath.mpf(sp.N(self.theta, 80))
+        k0 = min(range(self.n), key=lambda i: abs(roots[i] - th))
+        coeffs = [mpmath.mpf(sp.Rational(c).p) / sp.Rational(c).q for c in q.all_coeffs()]
+        vals = [mpmath.sqrt(mpmath.polyval(coeffs, r)) for r in roots]
+        # one sign per real embedding and per conjugate pair; the sign at theta is +
+        free = [i for i in range(self.n) if i != k0 and (abs(roots[i].imag) < 1e-40 or roots[i].imag > 0)]
+        V = mpmath.matrix([[r ** (self.n - 1 - j) for j in range(self.n)] for r in roots])
+        for signs in itertools.product((1, -1), repeat=len(free)):
+            s = list(vals)
+            for i, e in zip(free, signs):
+                s[i] = e * vals[i]
+                for j in range(self.n):        # conjugate embedding gets the conjugate value
+                    if abs(roots[j] - mpmath.conj(roots[i])) < 1e-40 and j != i:
+                        s[j] = mpmath.conj(s[i])
+            try:
+                c = mpmath.lu_solve(V, mpmath.matrix(s))
+            except ZeroDivisionError:
+                continue
+            if any(abs(mpmath.im(ci)) > mpmath.mpf(10) ** -40 for ci in c):
+                continue
+            cand = [Fraction(mpmath.nstr(mpmath.re(ci), 70)).limit_denominator(10 ** 30) for ci in c]
+            S = sp.Poly([sp.Rational(f.numerator, f.denominator) for f in cand], self.T, domain=sp.QQ)
+            if (S * S - q).rem(self.m).is_zero:
+                return S if self.value(S) > 0 else -S
+        return None
+
+
+class _NotRadical(Exception):
+    pass
+
+
+def _radical_normal_form(x: sp.Expr, K: "_NumberField") -> dict:
+    """Write x as sum_k c_k sqrt(r_k) with c_k, r_k in K and every r_k > 0.
+
+    Returns {radicand coefficients: [r_k, c_k]} (equal radicands merged), computed
+    by recursion over the expression tree, so no expansion can split a square
+    root into other square roots.  Raises _NotRadical if x is not of this form.
+    """
+    one = sp.Poly(1, K.T, domain=sp.QQ)
+    memo: dict = {}
+
+    def single(c, r):
+        return {tuple(r.all_coeffs()): [r, c]}
+
+    def add(A, B):
+        out = {k: [v[0], v[1]] for k, v in A.items()}
+        for k, (r, c) in B.items():
+            if k in out:
+                out[k][1] = (out[k][1] + c).rem(K.m)
+            else:
+                out[k] = [r, c]
+        return {k: v for k, v in out.items() if not v[1].is_zero}
+
+    def mul(A, B):
+        out: dict = {}
+        for ra, ca in A.values():
+            for rb, cb in B.values():
+                out = add(out, single((ca * cb).rem(K.m), (ra * rb).rem(K.m)))
+        return out
+
+    def inv(A):
+        if len(A) != 1:
+            raise _NotRadical
+        r, c = next(iter(A.values()))       # 1/(c sqrt(r)) = sqrt(r) / (c r)
+        return single((c * r).invert(K.m), r)
+
+    def nf(e):
+        if e in memo:
+            return memo[e]
+        if e.is_Rational:
+            out = {} if e == 0 else single(sp.Poly(e, K.T, domain=sp.QQ), one)
+        elif K.theta is not None and e == K.theta:
+            out = single(sp.Poly(K.T, K.T, domain=sp.QQ), one)
+        elif isinstance(e, sp.conjugate):
+            out = nf(e.args[0])             # every value built here is real
+        elif e.is_Add:
+            out = {}
+            for a in e.args:
+                out = add(out, nf(a))
+        elif e.is_Mul:
+            out = single(one, one)
+            for a in e.args:
+                out = mul(out, nf(a))
+        elif e.is_Pow and e.exp.is_Integer:
+            n = int(e.exp)
+            base = nf(e.base) if n >= 0 else inv(nf(e.base))
+            out = single(one, one)
+            for _ in range(abs(n)):
+                out = mul(out, base)
+        elif e.is_Pow and e.exp.is_Rational and e.exp.q == 2:
+            B = nf(e.base)
+            if len(B) != 1:
+                raise _NotRadical
+            r, c = next(iter(B.values()))
+            if r != one or c.is_zero or not K.value(c) > 0:
+                raise _NotRadical
+            k = (int(e.exp.p) - 1) // 2      # c^(p/2) = c^k sqrt(c)
+            out = single((c ** k if k >= 0 else c.invert(K.m) ** (-k)).rem(K.m), c)
+        else:
+            raise _NotRadical
+        memo[e] = out
+        return out
+
+    return nf(x)
+
+
+def _zero_in_radical_field(x: sp.Expr):
+    """Exact test for sums of products of square roots of elements of K = Q(theta).
+
+    Writes x = sum_k c_k sqrt(r_k) with c_k, r_k in K and r_k > 0, groups the terms
+    whose radicands differ by a square in K (the square root is found and then
+    verified exactly), and returns True when every group cancels exactly.
+    Returns None when x is not of this form or no proof was found.
+    """
+    if x.has(sp.I):
+        return None
+    gens = x.atoms(sp.CRootOf)
+    if len(gens) > 1 or any(not g.is_real for g in gens):
+        return None
+    K = _NumberField(next(iter(gens)) if gens else None)
+    try:
+        terms = list(_radical_normal_form(x, K).values())
+    except _NotRadical:
+        return None
+    classes: list = []                       # [radicand representative, total coefficient]
+    for rad, coef in terms:
+        for cls in classes:
+            s = K.sqrt((rad * cls[0].invert(K.m)).rem(K.m))
+            if s is not None:                # sqrt(rad) = s * sqrt(rep)
+                cls[1] = (cls[1] + coef * s).rem(K.m)
+                break
+        else:
+            classes.append([rad, coef])
+    return True if all(c[1].is_zero for c in classes) else None
+
+
 def is_zero(x: sp.Expr) -> bool:
     """True only if x is proved to be exactly 0.
 
@@ -421,12 +631,14 @@ def is_zero(x: sp.Expr) -> bool:
         return True
     if abs(sp.N(x, NUMERIC_DIGITS)) > NUMERIC_TOL:
         return False
+    if _zero_in_radical_field(x):
+        return True
     if sp.simplify(sp.radsimp(sp.expand(x))) == 0:
         return True
     z = sp.Symbol("_z")
     try:
         return sp.minimal_polynomial(x, z) == z
-    except (NotImplementedError, ValueError):
+    except (NotImplementedError, ValueError, sp.polys.polyerrors.NotAlgebraic):
         return False
 
 
@@ -464,7 +676,7 @@ def norm_squared(M: sp.Matrix) -> sp.Expr:
 def unitarity_defect(M: sp.Matrix):
     """Return (True, 0) if M M^* = I is proved exactly, else (False, max |M M^* - I|)."""
     D = M * M.H - sp.eye(M.rows)
-    if all(is_zero(sp.expand(e)) for e in D):
+    if all(is_zero(e) for e in D):
         return True, 0
     return False, max(abs(sp.N(e, 20)) for e in D)
 

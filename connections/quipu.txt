@@ -1,0 +1,557 @@
+# Bi-unitary connection on the quipu.
+#
+#   D. Bisch, J. Caceres, "New hyperfinite subfactors with infinite depth",
+#   arXiv:2509.00227, Section 4.5.
+#
+#                    a3                  a0                  b3
+#                    |                   |                   |
+#   G =  A3 -- a4 -- A2 -- a2 -- A1 -- a1 -- A0 -- b1 -- B1 -- b2 -- B2 -- b4 -- B3
+#
+#   (B_i = A_{-i}, b_j = a_{-j} in the paper).  The index is t ~ 4.37720, the
+#   largest root of x^3 - 8x^2 + 17x - 5.
+#
+# Source: the tables of Section 4.5, with the corrections below.  Section 4.5
+# shows that alpha3, beta3, gamma3, X, Y, Z, W and u^(A0,a0) exist; this file
+# makes them explicit:
+#   (alpha3; beta3; gamma3) completes the column (x3, y3, z3) to an orthogonal
+#   matrix; X = y4*[[0,1],[-1,0]], Y = -g*I (gamma4 = (0, g)); Z = [[y6,0],[0,x6]],
+#   W = [[0,y6],[x6,0]]; u^(A0,a0) = identity.
+# The result is verified exactly by biunitary.py in Q(t) and its square roots.
+#
+# Corrections to Section 4.5 of arXiv:2509.00227v1 used here:
+#  * y2 = sqrt(lA3*la1/(lA2*la2)): the last formula in the display defining
+#    x1, y1, x2, y2, which is labelled y_1 there (the formula labelled y_2
+#    does not give x2^2 + y2^2 = 1).
+#  * x3 = sqrt(la2*lA3/(lA2*la1)): the formula labelled x_1 in the display
+#    defining x3, y3, z3 (it agrees with (gamma3norm)).
+#  * beta4 = kb*beta3 (printed with alpha3), and y3 (printed x3) in row a_{-3}
+#    of the table for u^(A_{+-2},a_{+-1}).
+#  * Order of the two copies of a double edge, which must agree in all tables:
+#    - table for u^(A_{+-1},a_{+-1}): the two rows (A_{-1}, a_{-1}) are swapped,
+#      i.e. (y5, -x5, 0 | 0, -x5, y5) comes first, as on the A_1 side;
+#    - table for u^(A_0,a_{+-2}): the two A_{-1} columns are swapped (rows
+#      a_1: 0, y4; a_{-1}: y4, 0; and Y with its columns swapped).
+#    Read literally, the printed tables give a non-unitary v^(a_{-1},A_0).
+
+# File format: see FORMAT.md.  Everything after '#' is a comment.
+
+format 1
+name quipu
+meta paper Bisch-Caceres, arXiv:2509.00227
+meta section 4.5
+meta index realroot(3, 1, -8, 17, -5)
+
+even A3 A2 A1 A0 B1 B2 B3
+odd  a4 a3 a2 a1 a0 b1 b2 b3 b4
+
+# ---------------------------------------------------------------------------
+# Constants.  t is the index; lXX is the Perron-Frobenius vector of the paper
+# (normalised by lambda(A0) = 1); the other names are those of Section 4.5.
+# ---------------------------------------------------------------------------
+const t   = realroot(3, 1, -8, 17, -5)
+const lA0 = 1
+const la0 = 1
+const la1 = (t-1)/2
+const lA1 = (t-3)/2
+const la2 = (t^2-4*t+1)/2
+const lA2 = (t^2-5*t+4)/2
+const la3 = (t^2-5*t+4)/2
+const lA3 = (t^3-7*t^2+13*t-5)/(2*t)
+const la4 = (t^3-7*t^2+13*t-5)/2
+const x1  = sqrt(lA3*la2/(la4*lA1))
+const y1  = sqrt(lA3*la1/(la4*lA1))
+const x2  = sqrt(la4/la2)
+const y2  = sqrt(lA3*la1/(lA2*la2))
+const x3  = sqrt(la2*lA3/(lA2*la1))
+const y3  = sqrt(la3*lA1/(lA2*la1))
+const x4  = sqrt(lA2*la4/(lA1*la2))
+const z4  = sqrt(1-x4^2)
+const z3  = sqrt(la2*lA1/(lA2*la1))*z4
+const r3  = sqrt(x3^2+y3^2)
+const x5  = sqrt(lA2*la4/(lA1*la1))
+const y5  = sqrt(1-x5^2)
+const y4  = sqrt(la1*lA1/(lA0*la2))*y5
+const g   = sqrt(lA2*la1/(la2*lA0))*r3
+const ka  = sqrt(lA2*la1/(la4*lA0))
+const kb  = sqrt(lA2*la1/(la3*lA0))
+const x6  = sqrt(lA2*la4/(lA0*la1))
+const y6  = sqrt(lA1/lA0)
+const kX  = sqrt(la2*lA0/(lA2*la0))
+const kY  = sqrt(la2*lA0/(lA1*la0))
+
+# ---------------------------------------------------------------------------
+# Inclusion graphs (B_i = A_{-i}, b_j = a_{-j})
+# ---------------------------------------------------------------------------
+G A3 a4 1
+G A2 a4 1
+G A2 a3 1
+G A2 a2 1
+G A1 a2 1
+G A1 a1 1
+G A0 a1 1
+G A0 a0 1
+G A0 b1 1
+G B1 b1 1
+G B1 b2 1
+G B2 b2 1
+G B2 b3 1
+G B2 b4 1
+G B3 b4 1
+
+H A3 A1 1
+H A3 B1 1
+H A2 A2 1
+H A2 A1 1
+H A2 A0 2
+H A2 B1 1
+H A2 B2 1
+H A1 A3 1
+H A1 A2 1
+H A1 A1 1
+H A1 A0 2
+H A1 B1 1
+H A1 B2 1
+H A1 B3 1
+H A0 A2 2
+H A0 A1 2
+H A0 A0 2
+H A0 B1 2
+H A0 B2 2
+H B1 A3 1
+H B1 A2 1
+H B1 A1 1
+H B1 A0 2
+H B1 B1 1
+H B1 B2 1
+H B1 B3 1
+H B2 A2 1
+H B2 A1 1
+H B2 A0 2
+H B2 B1 1
+H B2 B2 1
+H B3 A1 1
+H B3 B1 1
+
+K a4 a2 1
+K a4 a1 1
+K a4 b1 1
+K a4 b2 1
+K a3 a3 1
+K a3 a1 1
+K a3 b1 1
+K a3 b3 1
+K a2 a4 1
+K a2 a2 1
+K a2 a1 1
+K a2 a0 2
+K a2 b1 1
+K a2 b2 1
+K a2 b4 1
+K a1 a4 1
+K a1 a3 1
+K a1 a2 1
+K a1 a1 2
+K a1 b1 2
+K a1 b2 1
+K a1 b3 1
+K a1 b4 1
+K a0 a2 2
+K a0 a0 2
+K a0 b2 2
+K b1 a4 1
+K b1 a3 1
+K b1 a2 1
+K b1 a1 2
+K b1 b1 2
+K b1 b2 1
+K b1 b3 1
+K b1 b4 1
+K b2 a4 1
+K b2 a2 1
+K b2 a1 1
+K b2 a0 2
+K b2 b1 1
+K b2 b2 1
+K b2 b4 1
+K b3 a3 1
+K b3 a1 1
+K b3 b1 1
+K b3 b3 1
+K b4 a2 1
+K b4 a1 1
+K b4 b1 1
+K b4 b2 1
+
+# ---------------------------------------------------------------------------
+# Perron-Frobenius vector: lambda(odd) = (lXX of the paper), lambda(even) =
+# t * (lXX of the paper), so that lambda(even) = G lambda(odd).
+# ---------------------------------------------------------------------------
+lambda A3 t*lA3
+lambda A2 t*lA2
+lambda A1 t*lA1
+lambda A0 t*lA0
+lambda B1 t*lA1
+lambda B2 t*lA2
+lambda B3 t*lA3
+lambda a4 la4
+lambda a3 la3
+lambda a2 la2
+lambda a1 la1
+lambda a0 la0
+lambda b1 la1
+lambda b2 la2
+lambda b3 la3
+lambda b4 la4
+
+# ---------------------------------------------------------------------------
+# Entries of u:   u <p> <s> <q> <r> <i> <j> <value>
+# Every summand is read from the tables of Section 4.5 (B_i = A_{-i},
+# b_j = a_{-j}); copies of a double edge are numbered top to bottom and
+# left to right as printed, except for the corrections listed in the header.
+# ---------------------------------------------------------------------------
+
+# u^(A3,a2)  (1x1)
+u A3 a2 a4 A1 1 1 1
+
+# u^(A3,a1)  (1x1)
+u A3 a1 a4 A1 1 1 -1
+
+# u^(A3,b1)  (1x1)
+u A3 b1 a4 B1 1 1 -1
+
+# u^(A3,b2)  (1x1)
+u A3 b2 a4 B1 1 1 1
+
+# u^(A2,a4)  (1x1)
+u A2 a4 a2 A2 1 1 1
+
+# u^(A2,a3)  (1x1)
+u A2 a3 a3 A2 1 1 1
+
+# u^(A2,a2)  (2x2)
+u A2 a2 a4 A2 1 1 x2
+u A2 a2 a4 A1 1 1 y2
+u A2 a2 a2 A2 1 1 -y2
+u A2 a2 a2 A1 1 1 x2
+
+# u^(A2,a1)  (3x3)  -- first column (x3,y3,z3); columns 2-3 = (alpha3; beta3; gamma3), an orthonormal completion
+u A2 a1 a4 A1 1 1 x3
+u A2 a1 a4 A0 1 1 -y3/r3
+u A2 a1 a4 A0 1 2 -x3*z3/r3
+u A2 a1 a3 A1 1 1 y3
+u A2 a1 a3 A0 1 1 x3/r3
+u A2 a1 a3 A0 1 2 -y3*z3/r3
+u A2 a1 a2 A1 1 1 z3
+u A2 a1 a2 A0 1 1 0
+u A2 a1 a2 A0 1 2 r3
+
+# u^(A2,a0)  (2x2)  -- X' = kX*X
+u A2 a0 a2 A0 1 1 0
+u A2 a0 a2 A0 1 2 kX*y4
+u A2 a0 a2 A0 2 1 -kX*y4
+u A2 a0 a2 A0 2 2 0
+
+# u^(A2,b1)  (3x3)  -- columns 1-2 = (alpha3~; beta3~; gamma3~), v~ = (-v_2, v_1)
+u A2 b1 a4 A0 1 1 x3*z3/r3
+u A2 b1 a4 A0 1 2 -y3/r3
+u A2 b1 a4 B1 1 1 x3
+u A2 b1 a3 A0 1 1 y3*z3/r3
+u A2 b1 a3 A0 1 2 x3/r3
+u A2 b1 a3 B1 1 1 y3
+u A2 b1 a2 A0 1 1 -r3
+u A2 b1 a2 A0 1 2 0
+u A2 b1 a2 B1 1 1 z3
+
+# u^(A2,b2)  (2x2)
+u A2 b2 a4 B1 1 1 y2
+u A2 b2 a4 B2 1 1 x2
+u A2 b2 a2 B1 1 1 x2
+u A2 b2 a2 B2 1 1 -y2
+
+# u^(A2,b3)  (1x1)
+u A2 b3 a3 B2 1 1 1
+
+# u^(A2,b4)  (1x1)
+u A2 b4 a2 B2 1 1 1
+
+# u^(A1,a4)  (2x2)
+u A1 a4 a2 A3 1 1 x1
+u A1 a4 a2 A2 1 1 y1
+u A1 a4 a1 A3 1 1 -y1
+u A1 a4 a1 A2 1 1 x1
+
+# u^(A1,a3)  (1x1)
+u A1 a3 a1 A2 1 1 1
+
+# u^(A1,a2)  (2x2)
+u A1 a2 a2 A2 1 1 x4
+u A1 a2 a2 A1 1 1 -z4
+u A1 a2 a1 A2 1 1 z4
+u A1 a2 a1 A1 1 1 x4
+
+# u^(A1,a1)  (3x3)
+u A1 a1 a2 A1 1 1 x5
+u A1 a1 a2 A0 1 1 y5
+u A1 a1 a2 A0 1 2 0
+u A1 a1 a1 A1 1 1 y5
+u A1 a1 a1 A0 1 1 -x5
+u A1 a1 a1 A0 1 2 0
+u A1 a1 a1 A1 2 1 0
+u A1 a1 a1 A0 2 1 0
+u A1 a1 a1 A0 2 2 1
+
+# u^(A1,a0)  (2x2)  -- Y' = kY*Y
+u A1 a0 a2 A0 1 1 -kY*g
+u A1 a0 a2 A0 1 2 0
+u A1 a0 a2 A0 2 1 0
+u A1 a0 a2 A0 2 2 -kY*g
+
+# u^(A1,b1)  (3x3)
+u A1 b1 a2 A0 1 1 0
+u A1 b1 a2 A0 1 2 y5
+u A1 b1 a2 B1 1 1 x5
+u A1 b1 a1 A0 1 1 0
+u A1 b1 a1 A0 1 2 -x5
+u A1 b1 a1 B1 1 1 y5
+u A1 b1 a1 A0 2 1 1
+u A1 b1 a1 A0 2 2 0
+u A1 b1 a1 B1 2 1 0
+
+# u^(A1,b2)  (2x2)
+u A1 b2 a2 B1 1 1 -z4
+u A1 b2 a2 B2 1 1 x4
+u A1 b2 a1 B1 1 1 x4
+u A1 b2 a1 B2 1 1 z4
+
+# u^(A1,b3)  (1x1)
+u A1 b3 a1 B2 1 1 1
+
+# u^(A1,b4)  (2x2)
+u A1 b4 a2 B2 1 1 y1
+u A1 b4 a2 B3 1 1 x1
+u A1 b4 a1 B2 1 1 x1
+u A1 b4 a1 B3 1 1 -y1
+
+# u^(A0,a4)  (2x2)  -- rows alpha4, alpha4~ with alpha4 = ka*alpha3
+u A0 a4 a1 A2 1 1 -ka*y3/r3
+u A0 a4 a1 A2 1 2 -ka*x3*z3/r3
+u A0 a4 b1 A2 1 1 ka*x3*z3/r3
+u A0 a4 b1 A2 1 2 -ka*y3/r3
+
+# u^(A0,a3)  (2x2)  -- rows beta4, beta4~ with beta4 = kb*beta3
+u A0 a3 a1 A2 1 1 kb*x3/r3
+u A0 a3 a1 A2 1 2 -kb*y3*z3/r3
+u A0 a3 b1 A2 1 1 kb*y3*z3/r3
+u A0 a3 b1 A2 1 2 kb*x3/r3
+
+# u^(A0,a2)  (4x4)  -- rows (gamma4, y4, 0), (X | Y), (gamma4~, 0, y4) with gamma4 = (0, g)
+u A0 a2 a1 A2 1 1 0
+u A0 a2 a1 A2 1 2 g
+u A0 a2 a1 A1 1 1 y4
+u A0 a2 a1 A1 1 2 0
+u A0 a2 a0 A2 1 1 0
+u A0 a2 a0 A2 1 2 y4
+u A0 a2 a0 A1 1 1 -g
+u A0 a2 a0 A1 1 2 0
+u A0 a2 a0 A2 2 1 -y4
+u A0 a2 a0 A2 2 2 0
+u A0 a2 a0 A1 2 1 0
+u A0 a2 a0 A1 2 2 -g
+u A0 a2 b1 A2 1 1 -g
+u A0 a2 b1 A2 1 2 0
+u A0 a2 b1 A1 1 1 0
+u A0 a2 b1 A1 1 2 y4
+
+# u^(A0,a1)  (4x4)  -- columns (-x6,0,0,y6), (0,y6,-x6,0), then (Z; W)
+u A0 a1 a1 A1 1 1 -x6
+u A0 a1 a1 A1 1 2 0
+u A0 a1 a1 A0 1 1 y6
+u A0 a1 a1 A0 1 2 0
+u A0 a1 a1 A1 2 1 0
+u A0 a1 a1 A1 2 2 y6
+u A0 a1 a1 A0 2 1 0
+u A0 a1 a1 A0 2 2 x6
+u A0 a1 b1 A1 1 1 0
+u A0 a1 b1 A1 1 2 -x6
+u A0 a1 b1 A0 1 1 0
+u A0 a1 b1 A0 1 2 y6
+u A0 a1 b1 A1 2 1 y6
+u A0 a1 b1 A1 2 2 0
+u A0 a1 b1 A0 2 1 x6
+u A0 a1 b1 A0 2 2 0
+
+# u^(A0,a0)  (2x2)  -- free choice
+u A0 a0 a0 A0 1 1 1
+u A0 a0 a0 A0 1 2 0
+u A0 a0 a0 A0 2 1 0
+u A0 a0 a0 A0 2 2 1
+
+# u^(B3,b2)  (1x1)
+u B3 b2 b4 B1 1 1 1
+
+# u^(B3,b1)  (1x1)
+u B3 b1 b4 B1 1 1 -1
+
+# u^(B3,a1)  (1x1)
+u B3 a1 b4 A1 1 1 -1
+
+# u^(B3,a2)  (1x1)
+u B3 a2 b4 A1 1 1 1
+
+# u^(B2,b4)  (1x1)
+u B2 b4 b2 B2 1 1 1
+
+# u^(B2,b3)  (1x1)
+u B2 b3 b3 B2 1 1 1
+
+# u^(B2,a3)  (1x1)
+u B2 a3 b3 A2 1 1 1
+
+# u^(B2,a4)  (1x1)
+u B2 a4 b2 A2 1 1 1
+
+# u^(B1,b3)  (1x1)
+u B1 b3 b1 B2 1 1 1
+
+# u^(B1,a3)  (1x1)
+u B1 a3 b1 A2 1 1 1
+
+# u^(B2,b2)  (2x2)
+u B2 b2 b2 B1 1 1 x2
+u B2 b2 b2 B2 1 1 -y2
+u B2 b2 b4 B1 1 1 y2
+u B2 b2 b4 B2 1 1 x2
+
+# u^(B2,a2)  (2x2)
+u B2 a2 b2 A2 1 1 -y2
+u B2 a2 b2 A1 1 1 x2
+u B2 a2 b4 A2 1 1 x2
+u B2 a2 b4 A1 1 1 y2
+
+# u^(B1,b4)  (2x2)
+u B1 b4 b1 B2 1 1 x1
+u B1 b4 b1 B3 1 1 -y1
+u B1 b4 b2 B2 1 1 y1
+u B1 b4 b2 B3 1 1 x1
+
+# u^(B1,a4)  (2x2)
+u B1 a4 b1 A3 1 1 -y1
+u B1 a4 b1 A2 1 1 x1
+u B1 a4 b2 A3 1 1 x1
+u B1 a4 b2 A2 1 1 y1
+
+# u^(B1,a2)  (2x2)
+u B1 a2 b1 A2 1 1 z4
+u B1 a2 b1 A1 1 1 x4
+u B1 a2 b2 A2 1 1 x4
+u B1 a2 b2 A1 1 1 -z4
+
+# u^(B1,b2)  (2x2)
+u B1 b2 b1 B1 1 1 x4
+u B1 b2 b1 B2 1 1 z4
+u B1 b2 b2 B1 1 1 -z4
+u B1 b2 b2 B2 1 1 x4
+
+# u^(B2,a1)  (3x3)
+u B2 a1 b2 A1 1 1 z3
+u B2 a1 b2 A0 1 1 0
+u B2 a1 b2 A0 1 2 r3
+u B2 a1 b3 A1 1 1 y3
+u B2 a1 b3 A0 1 1 x3/r3
+u B2 a1 b3 A0 1 2 -y3*z3/r3
+u B2 a1 b4 A1 1 1 x3
+u B2 a1 b4 A0 1 1 -y3/r3
+u B2 a1 b4 A0 1 2 -x3*z3/r3
+
+# u^(B2,b1)  (3x3)
+u B2 b1 b2 A0 1 1 -r3
+u B2 b1 b2 A0 1 2 0
+u B2 b1 b2 B1 1 1 z3
+u B2 b1 b3 A0 1 1 y3*z3/r3
+u B2 b1 b3 A0 1 2 x3/r3
+u B2 b1 b3 B1 1 1 y3
+u B2 b1 b4 A0 1 1 x3*z3/r3
+u B2 b1 b4 A0 1 2 -y3/r3
+u B2 b1 b4 B1 1 1 x3
+
+# u^(A0,b4)  (2x2)
+u A0 b4 a1 B2 1 1 -ka*y3/r3
+u A0 b4 a1 B2 1 2 -ka*x3*z3/r3
+u A0 b4 b1 B2 1 1 ka*x3*z3/r3
+u A0 b4 b1 B2 1 2 -ka*y3/r3
+
+# u^(A0,b3)  (2x2)
+u A0 b3 a1 B2 1 1 kb*x3/r3
+u A0 b3 a1 B2 1 2 -kb*y3*z3/r3
+u A0 b3 b1 B2 1 1 kb*y3*z3/r3
+u A0 b3 b1 B2 1 2 kb*x3/r3
+
+# u^(B1,a1)  (3x3)  -- rows (b1,1), (b1,2) in the opposite order to the printed table (see header)
+u B1 a1 b1 A1 1 1 y5
+u B1 a1 b1 A0 1 1 -x5
+u B1 a1 b1 A0 1 2 0
+u B1 a1 b1 A1 2 1 0
+u B1 a1 b1 A0 2 1 0
+u B1 a1 b1 A0 2 2 1
+u B1 a1 b2 A1 1 1 x5
+u B1 a1 b2 A0 1 1 y5
+u B1 a1 b2 A0 1 2 0
+
+# u^(B1,b1)  (3x3)  -- rows (b1,1), (b1,2) in the opposite order to the printed table (see header)
+u B1 b1 b1 A0 1 1 0
+u B1 b1 b1 A0 1 2 -x5
+u B1 b1 b1 B1 1 1 y5
+u B1 b1 b1 A0 2 1 1
+u B1 b1 b1 A0 2 2 0
+u B1 b1 b1 B1 2 1 0
+u B1 b1 b2 A0 1 1 0
+u B1 b1 b2 A0 1 2 y5
+u B1 b1 b2 B1 1 1 x5
+
+# u^(B2,a0)  (2x2)
+u B2 a0 b2 A0 1 1 0
+u B2 a0 b2 A0 1 2 kX*y4
+u B2 a0 b2 A0 2 1 -kX*y4
+u B2 a0 b2 A0 2 2 0
+
+# u^(B1,a0)  (2x2)
+u B1 a0 b2 A0 1 1 -kY*g
+u B1 a0 b2 A0 1 2 0
+u B1 a0 b2 A0 2 1 0
+u B1 a0 b2 A0 2 2 -kY*g
+
+# u^(A0,b2)  (4x4)  -- columns (B1,1), (B1,2) in the opposite order to the printed table (see header)
+u A0 b2 a1 B1 1 1 0
+u A0 b2 a1 B1 1 2 y4
+u A0 b2 a1 B2 1 1 0
+u A0 b2 a1 B2 1 2 g
+u A0 b2 a0 B1 1 1 0
+u A0 b2 a0 B1 1 2 -g
+u A0 b2 a0 B2 1 1 0
+u A0 b2 a0 B2 1 2 y4
+u A0 b2 a0 B1 2 1 -g
+u A0 b2 a0 B1 2 2 0
+u A0 b2 a0 B2 2 1 -y4
+u A0 b2 a0 B2 2 2 0
+u A0 b2 b1 B1 1 1 y4
+u A0 b2 b1 B1 1 2 0
+u A0 b2 b1 B2 1 1 -g
+u A0 b2 b1 B2 1 2 0
+
+# u^(A0,b1)  (4x4)
+u A0 b1 a1 A0 1 1 0
+u A0 b1 a1 A0 1 2 y6
+u A0 b1 a1 B1 1 1 0
+u A0 b1 a1 B1 1 2 -x6
+u A0 b1 a1 A0 2 1 x6
+u A0 b1 a1 A0 2 2 0
+u A0 b1 a1 B1 2 1 y6
+u A0 b1 a1 B1 2 2 0
+u A0 b1 b1 A0 1 1 y6
+u A0 b1 b1 A0 1 2 0
+u A0 b1 b1 B1 1 1 -x6
+u A0 b1 b1 B1 1 2 0
+u A0 b1 b1 A0 2 1 0
+u A0 b1 b1 A0 2 2 x6
+u A0 b1 b1 B1 2 1 0
+u A0 b1 b1 B1 2 2 y6
